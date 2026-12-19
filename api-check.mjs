@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {api,imageUrl} from '../src/api/index.js';
+const categories=await api.categories();
+const products=await api.products();
+assert(categories.length>0&&products.length>0);
+const first=categories[0], category=await api.category(first.id);
+assert.equal(category.category.id,first.id);assert(category.data.every(x=>x.categoryId===first.id));
+const detail=await api.product(products[0].id);assert.equal(detail.id,products[0].id);
+assert((await fetch(imageUrl(first.image))).ok);assert((await fetch(imageUrl(detail.image))).ok);
+const demo={name:'Demo test',phone:'+10000000000',email:'demo@example.invalid'};
+assert.equal((await api.sale(demo)).status,'OK');
+assert.equal((await api.order({...demo,items:[{id:detail.id,quantity:1}]})).status,'OK');
+console.log('PASS: real categories ('+categories.length+'), products ('+products.length+'), category, detail, images, sale and demo order');
